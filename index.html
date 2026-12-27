@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pial Sir — এমপিও পে-স্কেল ২০২৬ ক্যালকুলেটর</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --primary: #0f172a;
+      --accent: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Bengali", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    .header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 24px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 22px; }
+    .header p { margin: 0; opacity: 0.9; font-size: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+    select, input[type="number"] {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #000;
+      background: #fff;
+      border: 2px solid #374151;
+      border-radius: 8px;
+    }
+    .selection-banner {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 600; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    button { padding: 11px 18px; font-size: 15px; font-weight: 700; border-radius: 8px; border: none; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-print { background: #111827; color: #fff; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { border: 1px solid var(--border); padding: 10px; text-align: left; }
+    th { background: #f3f4f6; }
+    .note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Pial Sir — এমপিও শিক্ষক পে-স্কেল ২০২৬ ক্যালকুলেটর</h1>
+      <p>বেতন কোড/গ্রেড, মূল বেতন নির্ধারণ (Fixation), ভাতা-কর্তন এবং প্রিন্টযোগ্য A4 রিপোর্ট</p>
+    </div>
+    <div class="card">
+      <div class="grid">
+        <div>
+          <label for="gradeSelect">গ্রেড / বেতন কোড (২০১৫ স্কেল)</label>
+          <select id="gradeSelect"></select>
+        </div>
+        <div>
+          <label for="basicSelect">৩০ জুন ২০২৬ তারিখের মূল বেতন</label>
+          <select id="basicSelect"></select>
+        </div>
+        <div>
+          <label for="houseRentInput">মাসিক বাড়ি ভাড়া (ঐচ্ছিক, টাকা)</label>
+          <input type="number" id="houseRentInput" placeholder="খালি রাখলে ৭.৫% (ন্যূনতম ২০০০)" min="0" />
+        </div>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="underSixMonths" />
+        ১ জুলাই ২০২৬-এ আমার চাকরি ৬ মাস পূর্ণ হয়নি
+      </label>
+      <div id="selectionBanner" class="selection-banner">নির্বাচিত তথ্য: গ্রেড ও মূল বেতন লোড হচ্ছে...</div>
+      <div class="actions">
+        <button type="button" class="btn-primary" id="calcBtn">হিসাব দেখুন</button>
+        <button type="button" class="btn-print" id="pdfPrintBtn">প্রিন্ট / PDF ডকুমেন্ট খুলুন</button>
+      </div>
+    </div>
+    <div class="card" id="resultCard">
+      <h2>বেতন নির্ধারণ ও নিট বেতনের সারসংক্ষেপ</h2>
+      <div id="resultContainer"></div>
+      <p class="note">দ্রষ্টব্য: এটি আনুমানিক হিসাবের জন্য সহায়ক টুল; চূড়ান্ত সমন্বয় সংশ্লিষ্ট কর্তৃপক্ষের আদেশ অনুযায়ী হবে।</p>
+    </div>
+  </div>
+  <script>
+    const PAY_SCALE_2015 = {
+      7: [29000,30450,31980,33580,35260,37030,38890,40840,42890,45040,47300,49670,52160,53000],
+      9: [22000,23100,24260,25480,26760,28100,29510,30990,32540,34170,35880,37680,39570,41550,43060],
+      10: [16000,16800,17640,18530,19460,20440,21470,22550,23680,24870,26120,27430,28810,30260,31780,33370,35040,36800,38640],
+      11: [12500,13130,13790,14480,15210,15980,16780,17620,18510,19440,20420,21450,22530,23660,24850,26100,27410,28790,30230],
+      16: [9300,9770,10260,10780,11320,11890,12490,13120,13780,14470,15200,15960,16760,17600,18480,19410,20390,21410,22490],
+      20: [8250,8670,9110,9570,10050,10560,11090,11650,12240,12860,13510,14190,14900,15650,16440,17270,18140,19050,20010]
+    };
+    const ANCHORS_2026 = {
+      7: { p1:43500,p2:52200,p3:64000 },
+      9: { p1:33000,p2:39600,p3:48600 },
+      10: { p1:25600,p2:29600,p3:35300 },
+      11: { p1:20050,p2:23175,p3:27600 },
+      16: { p1:16700,p2:19850,p3:24200 },
+      20: { p1:15125,p2:18063,p3:22100 }
+    };
+    const bnNum = n => Number(n || 0).toLocaleString("bn-BD");
+    const gradeSelect = document.getElementById("gradeSelect");
+    const basicSelect = document.getElementById("basicSelect");
+    const houseRentInput = document.getElementById("houseRentInput");
+    const underSixMonths = document.getElementById("underSixMonths");
+    const selectionBanner = document.getElementById("selectionBanner");
+    const resultContainer = document.getElementById("resultContainer");
+
+    function getStepsForGrade(grade) {
+      if (PAY_SCALE_2015[grade]) return PAY_SCALE_2015[grade];
+      const base = Math.max(8250, Math.round(36000 / Math.pow(grade / 7, 0.75) / 50) * 50);
+      return Array.from({length:12}, (_,i) => Math.round(base * Math.pow(1.05,i) / 10) * 10);
+    }
+    function populateGrades() {
+      gradeSelect.innerHTML = "";
+      for (let g=1; g<=20; g++) {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = `গ্রেড - ${bnNum(g)} (কোড: MPO-G${String(g).padStart(2,"0")})`;
+        if (g===10) opt.selected=true;
+        gradeSelect.appendChild(opt);
+      }
+      populateBasics();
+    }
+    function populateBasics() {
+      const grade=Number(gradeSelect.value);
+      const steps=getStepsForGrade(grade);
+      basicSelect.innerHTML="";
+      steps.forEach((amount,idx)=>{
+        const opt=document.createElement("option");
+        opt.value=amount;
+        opt.textContent=`${bnNum(amount)} টাকা (ধাপ ${bnNum(idx+1)})`;
+        if(idx===0) opt.selected=true;
+        basicSelect.appendChild(opt);
+      });
+      calculateAndRender();
+    }
+    function computeCalculation() {
+      const grade=Number(gradeSelect.value);
+      const oldBasic=Number(basicSelect.value);
+      const steps=getStepsForGrade(grade);
+      const ratio=oldBasic/steps[0];
+      const anchor=ANCHORS_2026[grade];
+      const p1=anchor?Math.round(anchor.p1*ratio):Math.round(oldBasic*1.45);
+      const p2=anchor?Math.round(anchor.p2*ratio):Math.round(oldBasic*1.72);
+      const p3=anchor?Math.round(anchor.p3*ratio):Math.round(oldBasic*2.05);
+      const customRent=Number(houseRentInput.value);
+      const houseRent=houseRentInput.value!==""&&!Number.isNaN(customRent)?customRent:Math.max(2000,Math.round(oldBasic*0.075));
+      const medical=500;
+      const buildRow=(label,basic)=>{
+        const retirement=Math.round(basic*0.06);
+        const welfare=Math.round(basic*0.04);
+        const gross=basic+houseRent+medical;
+        const net=gross-retirement-welfare;
+        return {label,basic,houseRent,medical,retirement,welfare,gross,net};
+      };
+      const rows=[
+        buildRow("৩০ জুন ২০২৬ (২০১৫ স্কেল)",oldBasic),
+        buildRow("১ জুলাই ২০২৬ (ধাপ-১)",underSixMonths.checked?Math.round(p1*0.96):p1),
+        buildRow("১ জানুয়ারি ২০২৭ (ধাপ-২)",p2),
+        buildRow("১ জুলাই ২০২৭ থেকে",p3)
+      ];
+      return {grade,oldBasic,houseRent,rows};
+    }
+    function calculateAndRender() {
+      const data=computeCalculation();
+      selectionBanner.textContent=`নির্বাচিত তথ্য: গ্রেড-${bnNum(data.grade)} (কোড: MPO-G${String(data.grade).padStart(2,"0")}) | মূল বেতন: ${bnNum(data.oldBasic)} টাকা | বাড়ি ভাড়া: ${bnNum(data.houseRent)} টাকা`;
+      resultContainer.innerHTML=`<table><thead><tr><th>সময়কাল</th><th>মূল বেতন</th><th>বাড়ি ভাড়া</th><th>চিকিৎসা</th><th>অবসর (৬%)</th><th>কল্যাণ (৪%)</th><th>নিট বেতন</th></tr></thead><tbody>${data.rows.map(r=>`<tr><td><strong>${r.label}</strong></td><td>${bnNum(r.basic)}</td><td>${bnNum(r.houseRent)}</td><td>${bnNum(r.medical)}</td><td>${bnNum(r.retirement)}</td><td>${bnNum(r.welfare)}</td><td><strong>${bnNum(r.net)} টাকা</strong></td></tr>`).join("")}</tbody></table>`;
+      return data;
+    }
+    function openPrintablePdfDocument() {
+      const data=computeCalculation();
+      const docHtml=`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"/><title>Pial Sir - MPO Salary Report 2026</title><style>@page{size:A4 portrait;margin:14mm}body{font-family:Arial,"Noto Sans Bengali",sans-serif;color:#000;margin:0}h1{font-size:20px;margin:0 0 4px}.meta{font-size:13px;margin-bottom:14px;border-bottom:1.5px solid #000;padding-bottom:8px}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #000;padding:8px;text-align:left}th{background:#f0f0f0}.footer{margin-top:16px;font-size:12px}</style></head><body><h1>Pial Sir — এমপিও শিক্ষক বেতন নির্ধারণ ও নিট বেতন রিপোর্ট (২০২৬)</h1><div class="meta">গ্রেড: গ্রেড-${bnNum(data.grade)} (কোড: MPO-G${String(data.grade).padStart(2,"0")}) &nbsp;|&nbsp; ৩০ জুন ২০২৬ মূল বেতন: ${bnNum(data.oldBasic)} টাকা &nbsp;|&nbsp; বাড়ি ভাড়া: ${bnNum(data.houseRent)} টাকা</div><table><thead><tr><th>সময়কাল</th><th>মূল বেতন</th><th>বাড়ি ভাড়া</th><th>চিকিৎসা</th><th>অবসর (৬%)</th><th>কল্যাণ (৪%)</th><th>নিট বেতন</th></tr></thead><tbody>${data.rows.map(r=>`<tr><td>${r.label}</td><td>${bnNum(r.basic)}</td><td>${bnNum(r.houseRent)}</td><td>${bnNum(r.medical)}</td><td>${bnNum(r.retirement)}</td><td>${bnNum(r.welfare)}</td><td><strong>${bnNum(r.net)} টাকা</strong></td></tr>`).join("")}</tbody></table><div class="footer">প্রস্তুতকৃত: Pial Sir Salary Calculator | প্রিন্ট বা "Save as PDF" ব্যবহার করুন।</div><script>window.onload=()=>setTimeout(()=>window.print(),200);<\/script></body></html>`;
+      const win=window.open("","_blank");
+      if(win&&win.document){
+        win.document.open();
+        win.document.write(docHtml);
+        win.document.close();
+      }else{
+        const blob=new Blob([docHtml],{type:"text/html;charset=utf-8"});
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement("a");
+        a.href=url;
+        a.download="Pial-Sir-MPO-Salary-Report-2026.html";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    }
+    gradeSelect.addEventListener("change",populateBasics);
+    basicSelect.addEventListener("change",calculateAndRender);
+    houseRentInput.addEventListener("input",calculateAndRender);
+    underSixMonths.addEventListener("change",calculateAndRender);
+    document.getElementById("calcBtn").addEventListener("click",calculateAndRender);
+    document.getElementById("pdfPrintBtn").addEventListener("click",openPrintablePdfDocument);
+    populateGrades();
+  </script>
+</body>
+</html>
